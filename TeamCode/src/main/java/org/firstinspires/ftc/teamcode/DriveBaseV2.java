@@ -52,7 +52,7 @@ import org.firstinspires.ftc.teamcode.util.Toggle;
  * Remove or comment out the @Disabled line to add this OpMode to the Driver Station OpMode list
  */
 
-@TeleOp(name="DriveBaseV2", group="Iterative OpMode")
+//@Disabled(name="DriveBaseV2", group="Iterative OpMode")
 public class
 DriveBaseV2 extends OpMode
 {

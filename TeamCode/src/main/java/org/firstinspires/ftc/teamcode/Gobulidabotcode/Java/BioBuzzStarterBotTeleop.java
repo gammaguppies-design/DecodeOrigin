@@ -27,11 +27,17 @@ import static com.qualcomm.robotcore.hardware.DcMotor.ZeroPowerBehavior.BRAKE;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.Blinker;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
+
+import org.firstinspires.ftc.teamcode.GoBildaPinpointDriver;
+import org.firstinspires.ftc.teamcode.util.Pose;
+import org.firstinspires.ftc.teamcode.util.Toggle;
 
 
 /*
@@ -51,15 +57,25 @@ import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
 @TeleOp(name = "BioBuzz StarterBot Teleop", group = "StarterBot")
 public class BioBuzzStarterBotTeleop extends LinearOpMode {
+    public BioBuzzStarterBotTeleop bot;
 
-    // Declare OpMode members.
-    private DcMotor leftDrive = null;
-    private DcMotor rightDrive = null;
-    private DcMotorEx launcher = null;
-    private DcMotor intake = null;
-    private CRServo leftIntakeServo = null;
-    private CRServo rightIntakeServo = null;
-    private CRServo windmillServo = null;
+    // Declare OpMode members
+    GoBildaPinpointDriver.GoBildaOdometryPods odometryPods;
+    private DcMotor Fl;
+    //    private DcMotor LeftFrontDrive;
+    private DcMotor Bl;
+    //    private DcMotor rightfrontDrive;
+    private DcMotorEx launcher;
+    private DcMotor intake;
+    private CRServo leftIntakeServo;
+    private CRServo rightIntakeServo;
+    private CRServo windmillServo;
+
+
+
+    private Toggle toggleA1 = new Toggle(() -> gamepad1.a);
+    private Toggle toggleB1 = new Toggle(() -> gamepad1.b);
+    private Toggle toggleX1 = new Toggle(() -> gamepad1.x);
 
     /*
      * These two variables are used to control the velocity of the launcher motor.
@@ -82,63 +98,71 @@ public class BioBuzzStarterBotTeleop extends LinearOpMode {
     double leftPower;
     double rightPower;
 
+
     // Create a variable to set to the intake.
     double intakePower;
+    boolean slowMode = true;
+    double speedDivider = 4;
+    double turnDivider = 4;
+    boolean fieldcentric = true;
 
     /*
      * Code to run ONCE when the driver hits INIT
      */
 
 
-        /*
-         * Initialize the hardware variables. Note that the strings used here as parameters
-         * to 'get' must correspond to the names assigned during the robot configuration
-         * step.
-         */
+    /*
+     * Initialize the hardware variables. Note that the strings used here as parameters
+     * to 'get' must correspond to the names assigned during the robot configuration
+     * step.
+     */
 
 
-        /*
-         * To drive forward, most robots need the motor on one side to be reversed,
-         * because the axles point in opposite directions. Pushing the left stick forward
-         * MUST make robot go forward. So adjust these two lines based on your first test drive.
-         * Note: The settings here assume direct drive on left and right wheels. Gear
-         * Reduction or 90 Deg drives may require direction flips
-         */
+    /*
+     * To drive forward, most robots need the motor on one side to be reversed,
+     * because the axles point in opposite directions. Pushing the left stick forward
+     * MUST make robot go forward. So adjust these two lines based on your first test drive.
+     * Note: The settings here assume direct drive on left and right wheels. Gear
+     * Reduction or 90 Deg drives may require direction flips
+     */
 
 
-        /*
-         * Setting zeroPowerBehavior to BRAKE enables a "brake mode". This causes the motor to
-         * slow down much faster when it is coasting. This creates a much more controllable
-         * drivetrain. As the robot stops much quicker.
-         */
+    /*
+     * Setting zeroPowerBehavior to BRAKE enables a "brake mode". This causes the motor to
+     * slow down much faster when it is coasting. This creates a much more controllable
+     * drivetrain. As the robot stops much quicker.
+     */
 
 
-        /*
-         * Here we set our launcher to the RUN_USING_ENCODER runmode.
-         * If you notice that you have no control over the velocity of the motor, it just jumps
-         * right to a number much higher than your set point, make sure that your encoders are plugged
-         * into the port right beside the motor itself. And that the motors polarity is consistent
-         * through any wiring.
-         */
+    /*
+     * Here we set our launcher to the RUN_USING_ENCODER runmode.
+     * If you notice that you have no control over the velocity of the motor, it just jumps
+     * right to a number much higher than your set point, make sure that your encoders are plugged
+     * into the port right beside the motor itself. And that the motors polarity is consistent
+     * through any wiring.
+     */
 
     @Override
     public void runOpMode() {
 
 
-
-        leftDrive = hardwareMap.get(DcMotor.class, "LeftDrive");
-        rightDrive = hardwareMap.get(DcMotor.class, "RightDrive");
-        intake = hardwareMap.get(DcMotor.class, "Roller");
+        Fl = hardwareMap.get(DcMotor.class, "LeftDrive");
+//        LeftFrontDrive = hardwareMap.get(DcMotor.class, "leftFrontDrive");
+//        rightfrontDrive = hardwareMap.get(DcMotor.class, "RightFrontDrive");
+        Bl = hardwareMap.get(DcMotor.class, "RightDrive");
+        intake = hardwareMap.get(DcMotor.class, "Intake");
         launcher = hardwareMap.get(DcMotorEx.class, "Launcher");
-        windmillServo = hardwareMap.get(CRServo.class, "Intake");
+        windmillServo = hardwareMap.get(CRServo.class, "WindMillServo");
         leftIntakeServo = hardwareMap.get(CRServo.class, "LeftFeeder");
         rightIntakeServo = hardwareMap.get(CRServo.class, "RightFeeder");
 
-        leftDrive.setDirection(DcMotor.Direction.FORWARD);
-        rightDrive.setDirection(DcMotor.Direction.REVERSE);
 
-        leftDrive.setZeroPowerBehavior(BRAKE);
-        rightDrive.setZeroPowerBehavior(BRAKE);
+        Fl.setDirection(DcMotor.Direction.FORWARD);
+        Bl.setDirection(DcMotor.Direction.REVERSE);
+        intake.setDirection(DcMotorSimple.Direction.REVERSE);
+
+        Fl.setZeroPowerBehavior(BRAKE);
+        Bl.setZeroPowerBehavior(BRAKE);
         intake.setZeroPowerBehavior(BRAKE);
 
         launcher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
@@ -187,13 +211,17 @@ public class BioBuzzStarterBotTeleop extends LinearOpMode {
              * both motors work to rotate the robot. Combinations of these inputs can be used to create
              * more complex maneuvers.
              */
-            arcadeDrive(-gamepad1.left_stick_y, gamepad1.right_stick_x);
+            arcadeDrive(gamepad1.left_stick_y, gamepad1.right_stick_x);
 
             /*
              * Set the intake power variable to equal the right trigger, minus the left trigger.
              * Each trigger outputs a signal from 0-1, with 0 as fully released, and 1 fully depressed.
              * This gives us proportional control of the intake speed. The speed increases as we pull
              * the right trigger further. It's occasionally helpful to be able to reverse the intake,
+             *
+             If
+             *
+             *
              * so we also factor in the left trigger. If the left trigger is fully depressed,
              * the intakePower variable will be -1. If the right trigger is fully depressed, the variable
              * will be 1. If the driver pulls both triggers, the intake will remain off.
@@ -202,6 +230,7 @@ public class BioBuzzStarterBotTeleop extends LinearOpMode {
              * create erratic behavior.
              */
             intakePower = gamepad1.right_trigger - gamepad1.left_trigger;
+
 
             /*
              * The launch() function handles setting motor velocity, and running the windmill servo
@@ -216,7 +245,7 @@ public class BioBuzzStarterBotTeleop extends LinearOpMode {
              * change the intake power. So we need to give our launch function a chance to modify the
              * variable before we write it to our motor and servos.
              */
-        //    if (gamepad1.a) {}
+            //    if (gamepad1.a) {}
 
 
 //
@@ -243,8 +272,8 @@ public class BioBuzzStarterBotTeleop extends LinearOpMode {
         /*
          * Send calculated power to motors
          */
-        leftDrive.setPower(leftPower);
-        rightDrive.setPower(rightPower);
+        Fl.setPower(leftPower);
+        Bl.setPower(rightPower);
     }
 
     void launch() {
@@ -278,7 +307,27 @@ public class BioBuzzStarterBotTeleop extends LinearOpMode {
         } else {
             windmillServo.setPower(0);
         }
+
     }
+
+
+
+    void oneDriveCycle() {
+        if (toggleA1.update()) {
+            slowMode = !slowMode;
+            if (slowMode) {
+                speedDivider = 4;
+                turnDivider = 4;
+            } else {
+                speedDivider = 1.75;
+                turnDivider = 3;
+            }
+        }
+
+        telemetry.addData("SlowMode", slowMode);
+
+    }
+
 
 
 }

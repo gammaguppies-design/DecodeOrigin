@@ -30,7 +30,7 @@
  * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.Gobulidabotcode.Java;
 
 import static com.qualcomm.robotcore.hardware.DcMotor.ZeroPowerBehavior.BRAKE;
 
@@ -39,6 +39,8 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+
+
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.util.ElapsedTime;
@@ -62,7 +64,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
  * main robot "loop," continuously checking for conditions that allow us to move to the next step.
  */
 
-@Autonomous(name="StarterBotAuto", group="StarterBot")
+@Autonomous(name="StarterBotAuto1")
 //@Disabled
 public class StarterBotAuto extends OpMode
 {
@@ -107,13 +109,17 @@ public class StarterBotAuto extends OpMode
     private ElapsedTime autoTimer = new ElapsedTime();
 
     // Declare OpMode members.
-    private DcMotor leftDrive = null;
-    private DcMotor rightDrive = null;
-    private DcMotorEx launcher = null;
-    private DcMotor intake = null;
-    private CRServo leftIntakeServo = null;
-    private CRServo rightIntakeServo = null;
-    private CRServo windmillServo = null;
+    private DcMotor LeftBackDrive;
+    private DcMotor LeftFrontDrive;
+    private DcMotor RightBackDrive;
+    private DcMotor RightFrontDrive;
+    private DcMotorEx launcher;
+    private DcMotorEx Turret;
+
+    private DcMotor intake;
+    private CRServo leftIntakeServo;
+    private CRServo rightIntakeServo;
+    private CRServo windmillServo;
 
     /*
      * TECH TIP: State Machines
@@ -159,13 +165,17 @@ public class StarterBotAuto extends OpMode
          * to 'get' must correspond to the names assigned during the robot configuration
          * step (using the FTC Robot Controller app on the driver's station).
          */
-        leftDrive = hardwareMap.get(DcMotor.class, "left_drive");
-        rightDrive = hardwareMap.get(DcMotor.class, "right_drive");
-        intake = hardwareMap.get(DcMotor.class, "intake");
-        launcher = hardwareMap.get(DcMotorEx.class, "launcher");
-        windmillServo = hardwareMap.get(CRServo.class, "windmill");
-        leftIntakeServo = hardwareMap.get(CRServo.class, "left_intake_servo");
-        rightIntakeServo = hardwareMap.get(CRServo.class, "right_intake_servo");
+        LeftBackDrive = hardwareMap.get(DcMotor.class, "LeftBackDrive");
+        LeftFrontDrive = hardwareMap.get(DcMotor.class, "LeftFrontDrive");
+        RightFrontDrive = hardwareMap.get(DcMotor.class, "RightFrontDrive");
+        RightBackDrive = hardwareMap.get(DcMotor.class, "RightBackDrive");
+
+        intake = hardwareMap.get(DcMotor.class, "Roller");
+        launcher = hardwareMap.get(DcMotorEx.class, "Launcher");
+        windmillServo = hardwareMap.get(CRServo.class, "Intake");
+        Turret = hardwareMap.get(DcMotorEx.class, "Turret");
+//        leftIntakeServo = hardwareMap.get(CRServo.class, "Left_intake_servo");
+//        rightIntakeServo = hardwareMap.get(CRServo.class, "Right_intake_servo");
 
         /*
          * To drive forward, most robots need the motor on one side to be reversed,
@@ -174,22 +184,28 @@ public class StarterBotAuto extends OpMode
          * Note: The settings here assume direct drive on left and right wheels. Gear
          * Reduction or 90 Deg drives may require direction flips
          */
-        leftDrive.setDirection(DcMotor.Direction.FORWARD);
-        rightDrive.setDirection(DcMotor.Direction.REVERSE);
+        LeftBackDrive.setDirection(DcMotor.Direction.FORWARD);
+        LeftFrontDrive.setDirection(DcMotorSimple.Direction.FORWARD);
+        RightBackDrive.setDirection(DcMotor.Direction.REVERSE);
+        RightFrontDrive.setDirection(DcMotor.Direction.REVERSE);
 
         /*
          * Here we reset the encoders on our drive motors before we start moving.
          */
-        leftDrive.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        rightDrive.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        LeftBackDrive.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        LeftFrontDrive.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        RightBackDrive.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        RightFrontDrive.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
 
         /*
          * Setting zeroPowerBehavior to BRAKE enables a "brake mode." This causes the motor to
          * slow down much faster when it is coasting. This creates a much more controllable
          * drivetrain, as the robot stops much quicker.
          */
-        leftDrive.setZeroPowerBehavior(BRAKE);
-        rightDrive.setZeroPowerBehavior(BRAKE);
+        LeftBackDrive.setZeroPowerBehavior(BRAKE);
+        LeftFrontDrive.setZeroPowerBehavior(BRAKE);
+        RightBackDrive.setZeroPowerBehavior(BRAKE);
+        RightFrontDrive.setZeroPowerBehavior(BRAKE);
         intake.setZeroPowerBehavior(BRAKE);
 
         /*
@@ -200,21 +216,24 @@ public class StarterBotAuto extends OpMode
          * through any wiring.
          */
         launcher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        Turret.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
         launcher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(40, 0, 0, 12.5));
+        Turret.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(40, 0, 0, 12.5));
+
 
         /*
          * set Feeders to an initial value to initialize the servo controller
          */
-        leftIntakeServo.setPower(0);
-        rightIntakeServo.setPower(0);
+//        leftIntakeServo.setPower(0);
+//        rightIntakeServo.setPower(0);
         windmillServo.setPower(0);
 
         /*
          * Much like our drivetrain motors, we set the right intake servo to reverse so that both
          * servos work to pull elements into the intake.
          */
-        rightIntakeServo.setDirection(DcMotorSimple.Direction.REVERSE);
+//        rightIntakeServo.setDirection(DcMotorSimple.Direction.REVERSE);
         windmillServo.setDirection(DcMotorSimple.Direction.REVERSE);
 
         // Tell the driver that initialization is complete.
@@ -246,6 +265,10 @@ public class StarterBotAuto extends OpMode
          * switch statements are an excellent way to take advantage of an enum. They work very
          * similarly to a series of "if" statements, but allow for cleaner and more readable code.
          * We switch between each enum member and write the code that should run when our enum
+         *
+         *
+         *
+         *
          * reflects that state. We end each case with "break" to skip out of checking the rest
          * of the members of the enum for a match, since if we find the "break" line in one case,
          * we know our enum isn't reflecting a different state.
@@ -255,7 +278,7 @@ public class StarterBotAuto extends OpMode
                 launch(true);
                 if(autoTimer.seconds() > 10){
                     launch(false);
-                    intakePower = 0;
+                    intakePower = 1;
                     autonomousState = AutonomousState.DRIVE;
                 }
                 break;
@@ -281,10 +304,10 @@ public class StarterBotAuto extends OpMode
          *
          */
         telemetry.addData("AutoState", autonomousState);
-        telemetry.addData("Motor Current Positions", "left (%d), right (%d)",
-                leftDrive.getCurrentPosition(), rightDrive.getCurrentPosition());
-        telemetry.addData("Motor Target Positions", "left (%d), right (%d)",
-                leftDrive.getTargetPosition(), rightDrive.getTargetPosition());
+        telemetry.addData("Motor Current Positions", "LeftFront (%d), RightFront (%d), Leftback (%d), RightFront (%D)",
+                LeftBackDrive.getCurrentPosition(), RightBackDrive.getCurrentPosition(), LeftFrontDrive.getCurrentPosition(), RightFrontDrive.getCurrentPosition());
+        telemetry.addData("Motor Target Positions", "LeftBack (%d), RightBack (%d), LeftFront (%D), BackFront (%D)",
+                LeftBackDrive.getTargetPosition(), RightBackDrive.getTargetPosition(), LeftFrontDrive.getTargetPosition(), RightFrontDrive.getTargetPosition());
         telemetry.update();
     }
 
@@ -331,14 +354,20 @@ public class StarterBotAuto extends OpMode
          */
         double targetPosition = (distanceUnit.toMm(distance) * TICKS_PER_MM);
 
-        leftDrive.setTargetPosition((int) targetPosition);
-        rightDrive.setTargetPosition((int) targetPosition);
+        LeftBackDrive.setTargetPosition((int) targetPosition);
+        LeftFrontDrive.setTargetPosition((int) targetPosition);
+        RightBackDrive.setTargetPosition((int) targetPosition);
+        RightFrontDrive.setTargetPosition((int) targetPosition);
 
-        leftDrive.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-        rightDrive.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        LeftBackDrive.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        LeftFrontDrive.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        RightBackDrive.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        RightFrontDrive.setMode(DcMotor.RunMode.RUN_TO_POSITION);
 
-        leftDrive.setPower(speed);
-        rightDrive.setPower(speed);
+        LeftBackDrive.setPower(speed);
+        LeftFrontDrive.setPower(speed);
+        RightBackDrive.setPower(speed);
+        RightFrontDrive.setPower(speed);
 
         /*
          * Here we check if we are within tolerance of our target position or not. We calculate the
@@ -347,7 +376,7 @@ public class StarterBotAuto extends OpMode
          * the driveTimer. Only after we reach the target can the timer count higher than our
          * holdSeconds variable.
          */
-        if(Math.abs(targetPosition - leftDrive.getCurrentPosition()) > (TOLERANCE_MM * TICKS_PER_MM)){
+        if(Math.abs(targetPosition - LeftBackDrive.getCurrentPosition() + LeftFrontDrive.getTargetPosition()) > (TOLERANCE_MM * TICKS_PER_MM)){
             driveTimer.reset();
         }
 
@@ -383,16 +412,22 @@ public class StarterBotAuto extends OpMode
         double leftTargetPosition = -(targetMm*TICKS_PER_MM);
         double rightTargetPosition = targetMm*TICKS_PER_MM;
 
-        leftDrive.setTargetPosition((int) leftTargetPosition);
-        rightDrive.setTargetPosition((int) rightTargetPosition);
+        LeftBackDrive.setTargetPosition((int) leftTargetPosition);
+        LeftFrontDrive.setTargetPosition((int) leftTargetPosition);
+        RightBackDrive.setTargetPosition((int) rightTargetPosition);
+        RightFrontDrive.setTargetPosition((int) rightTargetPosition);
 
-        leftDrive.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-        rightDrive.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        LeftBackDrive.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        LeftFrontDrive.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        RightBackDrive.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        RightFrontDrive.setMode(DcMotor.RunMode.RUN_TO_POSITION);
 
-        leftDrive.setPower(speed);
-        rightDrive.setPower(speed);
+        LeftBackDrive.setPower(speed);
+        LeftFrontDrive.setPower(speed);
+        RightBackDrive.setPower(speed);
+        RightFrontDrive.setPower(speed);
 
-        if((Math.abs(leftTargetPosition - leftDrive.getCurrentPosition())) > (TOLERANCE_MM * TICKS_PER_MM)){
+        if((Math.abs(leftTargetPosition - LeftBackDrive.getCurrentPosition() + LeftFrontDrive.getCurrentPosition())) > (TOLERANCE_MM * TICKS_PER_MM)){
             driveTimer.reset();
         }
 

@@ -66,7 +66,7 @@ import org.firstinspires.ftc.teamcode.util.Toggle;
  */
 
 
-@TeleOp(name="NedBot Tele2", group="Robot")
+//@TeleOp(name="NedBot Tele2", group="Robot")
 public class Skelly extends LinearOpMode {
 
     boolean  yState = false;

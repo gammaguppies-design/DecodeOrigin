@@ -67,7 +67,7 @@ import org.firstinspires.ftc.teamcode.util.Toggle;
  */
 
 
-@TeleOp(name="NedBot Tele", group="Robot")
+//@TeleOp(name="NedBot Tele", group="Robot")
 public class NedBotTeleOp extends LinearOpMode {
 
     /* Declare OpMode members. */

@@ -13,7 +13,7 @@ import org.firstinspires.ftc.teamcode.i2c.BNO055Enh;
 import org.firstinspires.ftc.teamcode.i2c.BNO055EnhImpl;
 import org.firstinspires.ftc.teamcode.util.Toggle;
 
-@TeleOp
+//@TeleOp
 @Disabled
 public class TestBNO055Enh extends LinearOpMode {
 

@@ -33,7 +33,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
  * Driver Station OpMode list, or add a @Disabled annotation to prevent this OpMode from being
  * added to the Driver Station.
  */
-@TeleOp
+//@TeleOp
 
 public class StarterBotTeleop extends OpMode {
     static final double FULL_SPEED = 1.0;

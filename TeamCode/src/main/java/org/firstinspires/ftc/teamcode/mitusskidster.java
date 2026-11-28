@@ -7,7 +7,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 
 import org.firstinspires.ftc.teamcode.util.Toggle;
 
-@TeleOp(name = "mitusskidster.java (Blocks to Java)")
+//@TeleOp(name = "mitusskidster.java (Blocks to Java)")
 public class mitusskidster extends LinearOpMode {
 
         private DcMotor rightFrontDrive;

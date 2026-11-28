@@ -5,7 +5,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import org.firstinspires.ftc.teamcode.util.Pose;
 import org.firstinspires.ftc.teamcode.util.Toggle;
 
-@TeleOp
+//@TeleOp
 public class XDriveTele extends LinearOpMode {
 
     protected XDrive bot = null;

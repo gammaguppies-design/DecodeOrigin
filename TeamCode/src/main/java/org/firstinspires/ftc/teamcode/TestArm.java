@@ -9,7 +9,7 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 import org.firstinspires.ftc.teamcode.util.Toggle;
 
-@TeleOp
+//@TeleOp
 @Disabled
 public class TestArm  extends LinearOpMode {
 	

@@ -6,7 +6,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import org.firstinspires.ftc.teamcode.deep.DeepBot;
 import org.firstinspires.ftc.teamcode.util.Toggle;
 
-@TeleOp
+//@TeleOp
 public class TestDeepArm extends LinearOpMode {
 
     DeepBot bot = new DeepBot();

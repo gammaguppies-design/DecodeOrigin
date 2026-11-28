@@ -10,7 +10,7 @@ import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.util.Toggle;
-@TeleOp
+//@TeleOp
 public class GobilaStarterBot extends LinearOpMode {
 
 
