@@ -179,19 +179,6 @@ public class StarterBotAuto extends OpMode
         windmillServo = hardwareMap.get(CRServo.class, "Intake");
         Turret = hardwareMap.get(DcMotorEx.class, "Turret");
 
-
-
-
-
-
-
-
-
-
-
-
-
-
         imu = hardwareMap.get(IMU.class, "imu");
 
         //TODO: Set RevHub orientation correctly for the real robot
@@ -199,28 +186,6 @@ public class StarterBotAuto extends OpMode
                 new RevHubOrientationOnRobot(RevHubOrientationOnRobot.LogoFacingDirection.BACKWARD, RevHubOrientationOnRobot.UsbFacingDirection.LEFT)));
         ElapsedTime et = new ElapsedTime();
         while (et.milliseconds() < 150 && !Thread.currentThread().isInterrupted()) continue;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 //        leftIntakeServo = hardwareMap.get(CRServo.class, "Left_intake_servo");
 //        rightIntakeServo = hardwareMap.get(CRServo.class, "Right_intake_servo");
