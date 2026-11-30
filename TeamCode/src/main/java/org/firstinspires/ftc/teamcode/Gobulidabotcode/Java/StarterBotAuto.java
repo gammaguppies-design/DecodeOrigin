@@ -34,6 +34,7 @@ package org.firstinspires.ftc.teamcode.Gobulidabotcode.Java;
 
 import static com.qualcomm.robotcore.hardware.DcMotor.ZeroPowerBehavior.BRAKE;
 
+import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.CRServo;
@@ -42,6 +43,8 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 
 
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
@@ -79,6 +82,7 @@ public class StarterBotAuto extends OpMode
      * enough to make a successful throw.
      */
     public final int LAUNCHER_TARGET_VELOCITY = 1250;
+    public IMU imu;
     public final int LAUNCHER_MIN_VELOCITY = 1200;
 
     /*
@@ -174,6 +178,50 @@ public class StarterBotAuto extends OpMode
         launcher = hardwareMap.get(DcMotorEx.class, "Launcher");
         windmillServo = hardwareMap.get(CRServo.class, "Intake");
         Turret = hardwareMap.get(DcMotorEx.class, "Turret");
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        imu = hardwareMap.get(IMU.class, "imu");
+
+        //TODO: Set RevHub orientation correctly for the real robot
+        imu.initialize(new IMU.Parameters(
+                new RevHubOrientationOnRobot(RevHubOrientationOnRobot.LogoFacingDirection.BACKWARD, RevHubOrientationOnRobot.UsbFacingDirection.LEFT)));
+        ElapsedTime et = new ElapsedTime();
+        while (et.milliseconds() < 150 && !Thread.currentThread().isInterrupted()) continue;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 //        leftIntakeServo = hardwareMap.get(CRServo.class, "Left_intake_servo");
 //        rightIntakeServo = hardwareMap.get(CRServo.class, "Right_intake_servo");
 

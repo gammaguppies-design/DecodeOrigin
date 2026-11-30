@@ -65,34 +65,15 @@ public class Compbot extends LinearOpMode {
     private DcMotor RightFrontDrive;
     private DcMotorEx launcher;
     private DcMotor intake;
-
     private DcMotorEx Turret;
     private CRServo leftIntakeServo;
     private CRServo rightIntakeServo;
     private CRServo windmillServo;
 //    private Toggle toggleDU1 = new Toggle(() -> gamepad1.a);
 //    boolean ToggledDU1 = toggleDU1.update();
-
-
-
-    /*
-     * These two variables are used to control the velocity of the launcher motor.
-     * They are both in encoder ticks per second. The motors we use in the FIRST Tech Challenge
-     * have encoders with a resolution of 28 ticks per revolution. We can convert this to RPM
-     * by dividing the value by 28, to get to revolutions per second, before multiplying by 60
-     * to get revolutions per minute.
-     * We pass the target velocity variable to our motor to set the goal. We use the min velocity
-     * in the launch() function to only run the windmill servo when the motor is spinning fast
-     * enough to make a successful throw.
-     */
     public final int LAUNCHER_TARGET_VELOCITY = 1250;
     public final int LAUNCHER_MIN_VELOCITY = 1200;
 
-    /*
-     * These two variables store the power we need to apply to the motors. In other cases, we may
-     * choose to declare these variables inside the arcadeDrive() function, instead we declare them
-     * here so that we can access them in our main loop for telemetry.
-     */
     double leftPower;
     double rightPower;
 
@@ -100,46 +81,9 @@ public class Compbot extends LinearOpMode {
     double intakePower;
     private ElapsedTime runtime = new ElapsedTime();
 
-    /*
-     * Code to run ONCE when the driver hits INIT
-     */
-
-
-        /*
-         * Initialize the hardware variables. Note that the strings used here as parameters
-         * to 'get' must correspond to the names assigned during the robot configuration
-         * step.
-         */
-
-
-        /*
-         * To drive forward, most robots need the motor on one side to be reversed,
-         * because the axles point in opposite directions. Pushing the left stick forward
-         * MUST make robot go forward. So adjust these two lines based on your first test drive.
-         * Note: The settings here assume direct drive on left and right wheels. Gear
-         * Reduction or 90 Deg drives may require direction flips
-         */
-
-
-        /*
-         * Setting zeroPowerBehavior to BRAKE enables a "brake mode". This causes the motor to
-         * slow down much faster when it is coasting. This creates a much more controllable
-         * drivetrain. As the robot stops much quicker.
-         */
-
-
-        /*
-         * Here we set our launcher to the RUN_USING_ENCODER runmode.
-         * If you notice that you have no control over the velocity of the motor, it just jumps
-         * right to a number much higher than your set point, make sure that your encoders are plugged
-         * into the port right beside the motor itself. And that the motors polarity is consistent
-         * through any wiring.
-         */
 
     @Override
     public void runOpMode() {
-
-
 
         LeftBackDrive = hardwareMap.get(DcMotor.class, "LeftBackDrive");
         LeftFrontDrive = hardwareMap.get(DcMotor.class, "LeftFrontDrive");
@@ -246,7 +190,7 @@ public class Compbot extends LinearOpMode {
             } else if (gamepad2.left_bumper){
                 Turret.setPower(-0.3);
             }else if (gamepad2.dpad_up){
-                launcher.setPower(2);
+                launcher.setPower(4);
                 sleep(1000);
                 intakePower += 10;
                 windmillServo.setPower(1);
